@@ -5,8 +5,10 @@ export default function OnsetPage() {
   return (
     <StratumChapter kicker="Onset" title="Onset">
       <p>
-        Memorization onset. The free-repetition band as a first-appearance
-        stratum, coincident across seeds — not a late capacity effect.
+        Onset is the pass at which repetition starts to cost held-out loss.
+        This section follows the value of each extra pass for small and
+        medium networks on sources of different entropy, and locates the
+        edges of the band and their spread across seeds.
       </p>
       <BedField chapter="onset" />
     </StratumChapter>

@@ -27,7 +27,7 @@ tracked = subprocess.run(
 if tracked:
     raise SystemExit(f"refuse: committed PDFs under papers/: {tracked}")
 
-# Door copy: epoch-stratum beds only. No ids, paths, captions, or venue names.
+# Visible section text only: no ids, paths, captions or venue names.
 LEAK = re.compile(
     r"R_free|WikiText|FIGURE-INDEX|PIPELINE|venue|Figure\d|E1_|papers/",
     re.I,
@@ -36,31 +36,31 @@ CHAPTERS = [
     {
         "chapter": "band",
         "title": "Band",
-        "object": "Opening bed of the epoch field.",
+        "object": "How many passes are free, by model size, with real text and code for comparison.",
         "artifact": "E1_scale_band",
     },
     {
         "chapter": "onset",
         "title": "Onset",
-        "object": "Onset coincidence of the free unit.",
+        "object": "How the value of a repeated pass decays, and where the band begins and ends.",
         "artifact": "E1_repeat",
     },
     {
         "chapter": "capacity",
         "title": "Capacity",
-        "object": "Capacity–entropy test of the free-repetition band.",
+        "object": "Whether the band moves for the largest networks or with the entropy of the source.",
         "artifact": "E1_capxl",
     },
     {
         "chapter": "exposure",
         "title": "Exposure",
-        "object": "Exposure control of the free-repetition band.",
+        "object": "Whether the band depends on how passes are counted, using planted sequences.",
         "artifact": "E1_exposure_control",
     },
     {
         "chapter": "scale",
         "title": "Scale",
-        "object": "Scale invariance of the free-repetition band.",
+        "object": "Held-out loss against the number of passes on real text.",
         "artifact": "E1_scale",
     },
 ]

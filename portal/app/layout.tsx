@@ -4,9 +4,9 @@ import { atkinson, fraunces } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Free-repetition band — epoch stratum field",
+  title: "Free-repetition band: repeated data in small transformers",
   description:
-    "Epoch stratum field for the free-repetition band: Band, Onset, Capacity, Exposure, Scale, Reproduce-as-rebuild.",
+    "How many passes over the same data a small transformer can take before its held-out loss falls behind training on fresh data, with the code and run logs to rebuild every figure.",
 };
 
 export default function RootLayout({

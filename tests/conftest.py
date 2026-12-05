@@ -21,7 +21,7 @@ GITHUB_URL = f"https://github.com/{GITHUB_REPO}"
 PIPELINE_POINTER = "papers/figs/PIPELINE.md"
 
 REQUIRED_FONTS = ("Fraunces", "Atkinson Hyperlegible")
-REQUIRED_NAV = ("Band", "Onset", "Capacity", "Exposure", "Scale", "Reproduce-as-rebuild")
+REQUIRED_NAV = ("Band", "Onset", "Capacity", "Exposure", "Scale", "Reproduce")
 REQUIRED_NAV_SUBSET = ("Band", "Onset", "Capacity")
 SCIENCE_CHAPTERS = ("band", "onset", "capacity", "exposure", "scale")
 SCIENCE_ASKS = (

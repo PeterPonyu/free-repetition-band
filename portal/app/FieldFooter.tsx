@@ -4,8 +4,8 @@ export function FieldFooter() {
   return (
     <footer className="provenance">
       <p>
-        Concept DOI{" "}
-        <a href={`https://doi.org/${ZENODO}`}>{ZENODO}</a>
+        Archive{" "}
+        <a href={`https://doi.org/${ZENODO}`}>{ZENODO}</a> (all versions)
         {" · "}
         <a href={GITHUB}>github.com/PeterPonyu/free-repetition-band</a>
         {" · "}

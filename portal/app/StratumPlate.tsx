@@ -9,7 +9,7 @@ export function StratumPlate() {
         className="core"
         viewBox="0 0 220 640"
         role="img"
-        aria-label="Vertical epoch core: overburden, free-repetition band, and unique-data floor."
+        aria-label="Schematic of passes over the same data, increasing upward: one pass over unique data at the bottom, the free-repetition band above it, and passes with diminishing returns at the top."
       >
         <defs>
           <linearGradient id="decay" x1="0" y1="1" x2="0" y2="0">
@@ -84,20 +84,32 @@ export function StratumPlate() {
           fill="#2C2416"
           fontSize="11"
         >
-          <text x="128" y="220" fill="#8B6B3D">
-            overburden
+          <text x="128" y="214" fill="#8B6B3D">
+            <tspan x="128">diminishing</tspan>
+            <tspan x="128" dy="14">returns</tspan>
           </text>
           <text x="128" y="532" fontWeight="700" fill="#3E5C45">
-            band
+            free passes
           </text>
           <text x="128" y="600" fill="#8B6B3D">
-            floor
+            one pass
+          </text>
+          <text
+            x="30"
+            y="320"
+            textAnchor="middle"
+            transform="rotate(-90 30 320)"
+            fill="#8B6B3D"
+          >
+            passes over the same data →
           </text>
         </g>
       </svg>
       <figcaption id="stratum-caption">
-        Vertical epoch core. Sage bed is the free-repetition band. Ochre
-        overburden above; unique-data floor below.
+        Passes over the same data, increasing upward. Green: the
+        free-repetition band, where extra passes cost little held-out loss.
+        Above it, further passes bring diminishing returns; at the bottom, one
+        pass over unique data.
       </figcaption>
     </figure>
   );

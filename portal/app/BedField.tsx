@@ -5,7 +5,8 @@ export function BedField({ chapter }: { chapter: string }) {
   if (!bed) {
     return (
       <p className="index-status">
-        Stratum bed missing — rebuild from the clone.
+        Data for this section are missing; rebuild the page from a clone of
+        the repository.
       </p>
     );
   }
@@ -14,12 +15,12 @@ export function BedField({ chapter }: { chapter: string }) {
     <div className="bed-field">
       <dl className="field-notes">
         <div>
-          <dt>Object</dt>
+          <dt>Shows</dt>
           <dd>{bed.object}</dd>
         </div>
         {bed.layers.length > 0 ? (
           <div>
-            <dt>Layers</dt>
+            <dt>Panels</dt>
             <dd>
               <ol className="layer-list">
                 {bed.layers.map((layer) => (
@@ -31,7 +32,7 @@ export function BedField({ chapter }: { chapter: string }) {
         ) : null}
       </dl>
       {bed.asks.length > 0 ? (
-        <ol className="ask-list" aria-label={`${bed.title} asks`}>
+        <ol className="ask-list" aria-label={`${bed.title} questions`}>
           {bed.asks.map((ask) => (
             <li key={ask}>{ask}</li>
           ))}

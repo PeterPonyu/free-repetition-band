@@ -15,9 +15,9 @@ function isCurrent(pathname: string, href: string): boolean {
 export function ChapterNav() {
   const pathname = usePathname();
   return (
-    <nav className="chapter-list" aria-label="Strata">
-      <p className="spine-mark">Field guide</p>
-      <p className="spine-title">free-repetition</p>
+    <nav className="chapter-list" aria-label="Sections">
+      <p className="spine-mark">Repeated data</p>
+      <p className="spine-title">free-repetition band</p>
       <ol>
         {CHAPTERS.map((chapter) => (
           <li
@@ -30,7 +30,7 @@ export function ChapterNav() {
           </li>
         ))}
       </ol>
-      <p className="spine-foot">epoch stratum</p>
+      <p className="spine-foot">small transformers, fixed budgets</p>
     </nav>
   );
 }

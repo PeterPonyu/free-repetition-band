@@ -130,7 +130,7 @@ def test_points_at_zenodo_and_github() -> None:
     text = portal_corpus()
     assert CONCEPT_DOI in text
     assert GITHUB_URL in text
-    assert "Reproduce-as-rebuild" in text
+    assert "Reproduce" in text
 
 
 def test_no_document_chrome() -> None:
@@ -211,7 +211,7 @@ def test_export_html_uses_base_path_and_has_no_leaks() -> None:
     assert "/free-repetition-band/" in html
     assert LEAK_RE.search(html) is None
     assert "Band" in html and "Onset" in html
-    assert "Reproduce-as-rebuild" in html
+    assert "Reproduce" in html
     assert "Fraunces" in html or "--font-display" in html or "font" in html.lower()
     html_copy = "\n".join(
         path.read_text(encoding="utf-8", errors="replace")
