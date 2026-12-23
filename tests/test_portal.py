@@ -1,30 +1,15 @@
-"""Portal uniqueness, Next.js export, leak audit (P-E1, U1–U7)."""
+"""The project page: addresses, links, words, numbers, privacy. Run portal/build.sh first."""
 
 from __future__ import annotations
 
 import json
 import re
 
-from conftest import (
-    GITHUB_URL,
-    PORTAL_DIR,
-    PORTAL_INDEX,
-    REPO_ROOT,
-    REQUIRED_FONTS,
-    REQUIRED_NAV,
-    REQUIRED_NAV_SUBSET,
-    SCIENCE_ASKS,
-    SCIENCE_CHAPTERS,
-    CONCEPT_DOI,
-    export_corpus,
-    portal_corpus,
-    portal_source_files,
-)
+import pytest
 
-STUB_RE = re.compile(
-    r"CI stub|instrument stub|Two-probe contract stub|waits on a user-approved reference\.png|\bstub\b",
-    re.I,
-)
+from conftest import BASE_PATH, CHAPTERS, CONCEPT_DOI, GITHUB_URL, HOME, MOVED, PORTAL_DIR, SITE
+from pagecheck import Page, built_pages, dead_links, head_faults, other_hosts, reading_faults
+
 LEAK_RE = re.compile(
     r"R_free|R_\{free\}|R<sub>free|218 runs|WikiText|20M-token|"
     r"Figure(?:1[0-2]|[1-9])\.pdf|manuscript\.pdf|"
@@ -32,201 +17,130 @@ LEAK_RE = re.compile(
     r"4–10 epoch|4-10 epoch|4–10 free|R_free 4",
     re.I,
 )
-CHROME_RE = re.compile(
+UNPUBLISHED = re.compile(
     r"\bdocuments?\b|\bpapers?\b|\bjournals?\b|\bmanuscripts?\b|"
     r"\bsubmissions?\b|Figure(?:1[0-2]|[1-9])(?:\.pdf)?|"
     r"main\.tex|FIGURE-INDEX|\bPIPELINE\b|\bwarehouse\b",
     re.I,
 )
-CODE_RE = re.compile(
-    r"\bE1_|\bE1\b|FIGURE-INDEX|PIPELINE\.md|figs/summaries|"
-    r"papers/E1|venue_flat_name",
+CODE_RE = re.compile(r"\bE1_|\bE1\b|FIGURE-INDEX|PIPELINE\.md|figs/summaries|papers/E1|venue_flat_name", re.I)
+INTERNAL = re.compile(
+    r"\bHOLD\b|\bVERIFIED\b|\b(?:redacted|receipt|canonical|companion|flagship|curated|seamless|powerful|comprehensive)\b|"
+    r"public-safe|proof ceiling|evidence rail|state-of-the-art|\bstub\b",
     re.I,
 )
+EMOJI = re.compile(r"[\U0001F300-\U0001FAFF]")
+TEXT = {".html", ".js", ".css", ".json", ".svg", ".txt"}
 
 
-def test_portal_index_exists() -> None:
-    assert PORTAL_INDEX.is_file()
-    assert (PORTAL_DIR / "next.config.mjs").is_file()
-    assert not (PORTAL_DIR / "index.html").exists(), "static index.html dump must be gone"
+@pytest.fixture(scope="module")
+def pages() -> dict[str, Page]:
+    assert (SITE / "index.html").is_file(), "run portal/build.sh first"
+    return built_pages(SITE)
 
 
-def test_next_export_and_base_path() -> None:
-    config = (PORTAL_DIR / "next.config.mjs").read_text(encoding="utf-8")
-    assert "output: \"export\"" in config or "output: 'export'" in config
-    assert "/free-repetition-band" in config
-    pages = (REPO_ROOT / ".github" / "workflows" / "pages.yml").read_text(
-        encoding="utf-8"
-    )
-    assert "path: out" in pages
+@pytest.fixture(scope="module")
+def beds(pages) -> dict[str, dict]:
+    data = json.loads((SITE / "data" / "figures.json").read_text(encoding="utf-8"))
+    return {bed["chapter"]: bed for bed in data["beds"]}
 
 
-def test_field_guide_landmark() -> None:
-    html = portal_corpus()
-    lower = html.lower()
-    landmark = (
-        re.search(r"<article[^>]*\bfield-guide\b", html, re.I) is not None
-        or 'className="field-guide"' in html
-        or 'class="field-guide"' in html
-        or 'data-layout="field-guide"' in html
-    )
-    assert landmark, "P-E1: expected article.field-guide landmark"
-    assert "stratum" in lower or "epoch-band" in lower
-    assert "status-strip" not in lower
-    assert "three-pane" not in lower
-    assert "notebook gutter" not in lower
-    assert "main.atlas" not in html
+def section(page: Page, name: str) -> str:
+    # the opening is called "band" too, so the experiment on model size has its own name
+    raw = page.raw[page.raw.index(f'<section id="{"by-size" if name == "band" else name}"') :]
+    return raw[: raw.index("</section>")]
 
 
-def test_type_stack_fraunces_and_atkinson() -> None:
-    text = portal_corpus()
-    fonts = (PORTAL_DIR / "app" / "fonts.ts").read_text(encoding="utf-8")
-    # C8: self-hosted woff2 via next/font/local; the build must never fetch fonts.
-    assert "next/font/local" in fonts
-    assert "next/font/google" not in fonts
-    assert "--font-display" in fonts
-    assert "--font-body" in fonts
-    for font in REQUIRED_FONTS:
-        slug = font.lower().replace(" ", "-")
-        assert slug in fonts.lower() or font in text
-    fonts_dir = PORTAL_DIR / "app" / "fonts"
-    woff2 = sorted(fonts_dir.glob("*.woff2"))
-    assert woff2, "C8: committed woff2 files required"
-    for src in re.findall(r'path:\s*"./fonts/([^"]+)"', fonts):
-        assert (fonts_dir / src).is_file(), f"C8: missing font file {src}"
-    assert list(fonts_dir.glob("OFL-*.txt")), "C8: OFL license text required"
+def test_all_addresses_exist(pages) -> None:
+    assert (SITE / ".nojekyll").is_file()
+    assert (SITE / "404.html").is_file()
+    for slug, part in MOVED.items():
+        page = pages[f"{slug}/index.html"]
+        assert page.refresh() == f"../#{part}"
+        assert any(a.get("href") == page.refresh() for t, a in page.tags if t == "a"), slug
 
 
-def test_chapter_list_nav_labels() -> None:
-    text = portal_corpus()
-    for label in REQUIRED_NAV_SUBSET:
-        assert re.search(rf"\b{re.escape(label)}\b", text)
-    missing = [label for label in REQUIRED_NAV if not re.search(rf"\b{re.escape(label)}\b", text)]
-    assert not missing, f"chapter-list missing {missing}"
-    nav = (PORTAL_DIR / "app" / "ChapterNav.tsx").read_text(encoding="utf-8")
-    assert "usePathname" in nav
-    assert "Link" in nav
+def test_links_and_anchors_lead_somewhere() -> None:
+    assert not dead_links(SITE, BASE_PATH)
 
 
-def test_renders_stratum_science() -> None:
-    science = (PORTAL_DIR / "lib" / "science.ts").read_text(encoding="utf-8")
-    assert "bedFor" in science
-    assert "figures.json" in science
-    payload = json.loads((PORTAL_DIR / "public" / "data" / "figures.json").read_text(encoding="utf-8"))
-    beds = payload.get("beds") or []
-    chapters = {bed["chapter"] for bed in beds}
-    assert set(SCIENCE_CHAPTERS) <= chapters
-    for bed in beds:
+def test_nothing_is_loaded_from_other_hosts() -> None:
+    assert not other_hosts(SITE)
+
+
+def test_head_data() -> None:
+    assert not head_faults(SITE, "index.html", HOME)
+
+
+def test_front_page_reads_well(pages) -> None:
+    assert not reading_faults(pages["index.html"])
+    assert not reading_faults(pages["404.html"])
+    first = [a for t, a in pages["index.html"].tags if t == "a"][0]
+    assert first["href"] == "#main" and first["class"] == "skip"
+
+
+def test_published_questions_are_clean(beds) -> None:
+    assert tuple(beds) == CHAPTERS
+    for name, bed in beds.items():
         blob = json.dumps(bed)
-        assert bed.get("asks"), f"missing asks for {bed.get('chapter')}"
-        assert CODE_RE.search(blob) is None, f"code leak in bed {bed.get('chapter')}"
-        assert "caption" not in bed
-        assert "summary" not in bed
-    for ask in SCIENCE_ASKS:
-        assert any(ask in (bed.get("asks") or []) for bed in beds), ask
+        assert len(bed["asks"]) == 4, name
+        assert "caption" not in bed and "summary" not in bed
+        assert not CODE_RE.search(blob) and not LEAK_RE.search(blob), name
 
 
-def test_points_at_zenodo_and_github() -> None:
-    text = portal_corpus()
-    assert CONCEPT_DOI in text
-    assert GITHUB_URL in text
-    assert "Reproduce" in text
+def test_page_shows_the_questions_of_the_index(pages, beds) -> None:
+    for name, bed in beds.items():
+        html = section(pages["index.html"], name)
+        assert re.findall(r"<dd>([^<]+)</dd>", html) == bed["asks"], name
+        labels = [x.lower().replace("–", "-") for x in re.findall(r"<dt>([^<]+)</dt>", html)]
+        assert labels == [x.lower() for x in bed["layers"]], name
 
 
-def test_no_document_chrome() -> None:
-    """Visible door copy is the scientific object, not venue chrome."""
-    for path in portal_source_files():
-        text = path.read_text(encoding="utf-8", errors="replace")
-        hit = CHROME_RE.search(text)
-        assert hit is None, (
-            f"chrome in {path.relative_to(PORTAL_DIR)}: {hit.group(0)!r}"
-        )
-        code = CODE_RE.search(text)
-        assert code is None, (
-            f"code name in {path.relative_to(PORTAL_DIR)}: {code.group(0)!r}"
-        )
+def test_no_new_number_about_the_study(pages) -> None:
+    raw = pages["index.html"].raw
+    study = raw[raw.index('id="study"') : raw.index('id="again"')].split(">", 1)[1]
+    text = re.sub(r"<[^>]+>", " ", re.sub(r"<svg class=.core.*?</svg></svg>", " ", study, flags=re.S))
+    assert re.findall(r"\d+(?:\.\d+)?", re.sub(r"<[^>]+>", " ", text)) == ["4"]  # the question about n=4
 
 
-def test_footer_license_doi_github() -> None:
-    text = portal_corpus()
-    lower = text.lower()
-    assert "mit" in lower and ("cc by" in lower or "cc-by" in lower)
-    assert CONCEPT_DOI in text
-    assert GITHUB_URL in text
+def test_gauge_carries_no_numbers(pages) -> None:
+    text = pages["index.html"].text
+    assert "drawing of the definition, not data" in text
+    assert "The scales carry no numbers" in text
+    assert "not a setting of the study" in text
 
 
-def test_no_venue_pdf_paths() -> None:
-    text = portal_corpus()
-    assert not re.search(r"Figure(?:1[0-2]|[1-9])\.pdf", text)
-    assert "manuscript.pdf" not in text
+def test_no_findings_leak() -> None:
+    hits = []
+    for root in (SITE, PORTAL_DIR / "site"):
+        for path in root.rglob("*"):
+            if path.suffix.lower() not in TEXT:
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            for pattern in (LEAK_RE, CODE_RE, EMOJI):
+                match = pattern.search(text)
+                if match:
+                    hits.append(f"{path.name}: {match.group(0)}")
+    assert not hits, hits
 
 
-def test_no_paper_finding_leak() -> None:
-    for path in portal_source_files():
-        text = path.read_text(encoding="utf-8", errors="replace")
-        hit = LEAK_RE.search(text)
-        assert hit is None, f"leak in {path.relative_to(PORTAL_DIR)}: {hit.group(0)!r}"
+def test_words(pages) -> None:
+    hits = [f"{name}: {m.group(0)}" for name, page in pages.items() for m in [*UNPUBLISHED.finditer(page.text), *INTERNAL.finditer(page.text)]]
+    assert not hits, hits
 
 
-def test_no_emoji_slop() -> None:
-    text = portal_corpus()
-    assert re.search(r"[\U0001F300-\U0001FAFF]", text) is None
+def test_doi_code_and_licence(pages) -> None:
+    raw = pages["index.html"].raw
+    assert f"https://doi.org/{CONCEPT_DOI}" in raw and GITHUB_URL in raw
+    assert "MIT" in raw and "CC BY 4.0" in raw
+    assert (PORTAL_DIR / "site" / "fonts" / "OFL.txt").is_file()
 
 
-def test_anti_stub() -> None:
-    text = portal_corpus()
-    assert STUB_RE.search(text) is None, "U-STUB: portal still contains stub copy"
+def test_no_pdf_in_portal() -> None:
+    assert not list(PORTAL_DIR.rglob("*.pdf"))
 
 
-def test_no_shared_theme_package() -> None:
-    assert PORTAL_DIR.is_dir()
-    assert not (PORTAL_DIR / "portal-theme").exists()
-    assert not list(PORTAL_DIR.rglob("tokens.css"))
-
-
-def test_no_journal_pdf_in_portal_tree() -> None:
-    pdfs = [
-        path
-        for path in PORTAL_DIR.rglob("*.pdf")
-        if not any(part in {".next", "node_modules"} for part in path.parts)
-    ]
-    assert not pdfs, f"portal must not host PDFs: {pdfs}"
-
-
-def test_base_path_not_user_site_assets() -> None:
-    text = portal_corpus()
-    assert "/assets" not in text
-    assert 'href="/assets' not in text
-    config = (PORTAL_DIR / "next.config.mjs").read_text(encoding="utf-8")
-    assert 'basePath: "/free-repetition-band"' in config
-
-
-def test_export_html_uses_base_path_and_has_no_leaks() -> None:
-    out_index = REPO_ROOT / "out" / "index.html"
-    if not out_index.is_file():
-        import subprocess
-
-        subprocess.run(["bash", "portal/build.sh"], cwd=REPO_ROOT, check=True)
-    html = export_corpus()
-    assert "/free-repetition-band/" in html
-    assert LEAK_RE.search(html) is None
-    assert "Band" in html and "Onset" in html
-    assert "Reproduce" in html
-    assert "Fraunces" in html or "--font-display" in html or "font" in html.lower()
-    html_copy = "\n".join(
-        path.read_text(encoding="utf-8", errors="replace")
-        for path in sorted((REPO_ROOT / "out").rglob("*.html"))
-    )
-    assert CHROME_RE.search(html_copy) is None, "export HTML still has venue chrome"
-    assert CODE_RE.search(html_copy) is None, "export HTML still has code names"
-    for ask in SCIENCE_ASKS:
-        assert ask in html_copy, f"export missing science ask: {ask}"
-    assert not (REPO_ROOT / "out" / "data" / "figs" / "summaries").exists()
-    public_index = REPO_ROOT / "out" / "data" / "figures.json"
-    assert public_index.is_file()
-    text = public_index.read_text(encoding="utf-8")
-    assert "caption" not in text
-    assert "venue_flat_name" not in text
-    assert "E1_" not in text
-    assert LEAK_RE.search(text) is None
-    assert CODE_RE.search(text) is None
+def test_page_is_light() -> None:
+    files = [p for p in (PORTAL_DIR / "site").rglob("*") if p.is_file() and p.name != "og.png"]
+    assert sum(p.stat().st_size for p in files) < 350_000
+    assert sum(p.stat().st_size for p in files if p.suffix == ".js") < 30_000

@@ -38,7 +38,8 @@ def test_build_script_is_copy_and_validate() -> None:
     text = build.read_text(encoding="utf-8")
     assert "latexmk" not in text.lower()
     assert "FIGURE-INDEX" in text
-    assert "npm run build" in text
+    assert "portal/site" in text
+    assert "npm" not in text
     assert "experiments/" not in text or "leaked" in text
     assert "cp -a experiments" not in text
 

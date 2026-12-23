@@ -32,13 +32,9 @@ credentials*
 papers/figs/tex/
 papers/figs/vec/
 
-# local Pages artifact / Next.js export
+# built project page
 _site/
 out/
-portal/node_modules/
-portal/.next/
-portal/out/
-portal/public/data/
 
 # --- security-audit-20260820 ---
 .cursor/

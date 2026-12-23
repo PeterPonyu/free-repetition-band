@@ -6,7 +6,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from conftest import PORTAL_DIR, REPO_ROOT, portal_corpus
+from conftest import PORTAL_DIR, REPO_ROOT
 
 # Optional lab-tree guard: set E1_LAB_ROOT locally; unset on CI runners.
 _LAB_ROOT = os.environ.get("E1_LAB_ROOT", "")

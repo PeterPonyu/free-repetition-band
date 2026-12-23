@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Validate FIGURE-INDEX, then Next.js static export to out/. No LaTeX.
+# Check the figure index, then put the pages and the list of questions into out/. No framework, no LaTeX.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$ROOT"
+cd "$(dirname "$0")/.."
+rm -rf out
+mkdir -p out/data
+cp -a portal/site/. out/
 
 python3 - <<'PY'
 import json
 import re
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -79,7 +80,7 @@ for spec in CHAPTERS:
     layers = [layer for layer in (fig.get("caption_panels") or []) if layer]
     blob = " ".join(asks + layers + [spec["object"]])
     if LEAK.search(blob):
-        raise SystemExit(f"refuse: leak in {spec['chapter']} door copy")
+        raise SystemExit(f"refuse: private wording in {spec['chapter']}")
     beds.append(
         {
             "chapter": spec["chapter"],
@@ -89,47 +90,27 @@ for spec in CHAPTERS:
             "asks": asks,
         }
     )
-door = {
+public = {
     "github": index["github"],
     "zenodo_concept_doi": index["zenodo_concept_doi"],
     "beds": beds,
 }
-public = root / "portal/public/data"
-if public.exists():
-    shutil.rmtree(public)
-public.mkdir(parents=True, exist_ok=True)
-payload = json.dumps(door, indent=2) + "\n"
-(public / "figures.json").write_text(payload, encoding="utf-8")
-print("INDEX valid; public data is stratum beds; no papers/**/*.pdf")
+payload = json.dumps(public, indent=2) + "\n"
+(root / "out/data/figures.json").write_text(payload, encoding="utf-8")
+print("INDEX valid; questions written; no papers/**/*.pdf")
 PY
 
-(
-  cd portal
-  if [[ -f package-lock.json ]]; then
-    npm ci
-  else
-    npm install
-  fi
-  npm run build
-)
-
-rm -rf out _site
-cp -a portal/out/. out/
-cp -a portal/out/. _site/
-
+: > out/.nojekyll
 if [[ -e out/experiments || -e out/.omc ]]; then
-  echo "I4: experiments or .omc leaked into out/" >&2
+  echo "experiments or .omc leaked into out/" >&2
   exit 1
 fi
 if find out -iname '*.pdf' | grep -q .; then
-  echo "U5: PDFs leaked into out/" >&2
+  echo "PDFs leaked into out/" >&2
   exit 1
 fi
-test -f out/index.html
-test -d out/onset
-test -f out/data/figures.json
 if [[ -d out/data/figs ]]; then
-  echo "U-leak: warehouse summaries/previews copied into out/data/figs" >&2
+  echo "summaries or previews copied into out/data/figs" >&2
   exit 1
 fi
-echo "exported out/ from Next.js (basePath /free-repetition-band)"
+echo "built out/"

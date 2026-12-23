@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="theme.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free-repetition band: how many passes over the same data are free?</title>
+<meta name="description" content="When unique data run short, a model can read the same data again. This study asks how many passes a small transformer can take before that costs loss.">
+<link rel="canonical" href="https://peterponyu.github.io/free-repetition-band/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free-repetition band">
+<meta property="og:title" content="How many passes over the same data are free?">
+<meta property="og:description" content="Repeated data in small transformers: what the free-repetition band is, and the five experiments that measure it.">
+<meta property="og:url" content="https://peterponyu.github.io/free-repetition-band/">
+<meta property="og:image" content="https://peterponyu.github.io/free-repetition-band/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Layers of ground with a green band; two lines run together through the band and part above it.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7faf5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12180f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/band-slab-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alegreya-sans-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="band.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <a class="name" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="s4" d="M3 3h26v13H3z"/><path class="s1" d="M3 16h26v8H3z"/><path class="s0" d="M3 24h26v5H3z"/><path class="ln" d="M12 29V16C12 11 16 8 25 3"/></svg>Free-repetition band</a>
+  <nav aria-label="On this page">
+    <a href="#tokens">Same budget</a>
+    <a href="#study">The study</a>
+    <a href="#again">Run it again</a>
+    <a href="https://peterponyu.github.io/">Zeyu Fu</a>
+  </nav>
+  <button class="mode" type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg></button>
+</header>
+
+<main id="main">
+<section class="open" id="band" aria-labelledby="h1">
+  <div class="head">
+    <h1 id="h1">How many passes over the same data are free?</h1>
+    <div><p>When unique data run short, a language model can be trained for several passes over the same data. The free-repetition band marks how many passes a small transformer can take before its held-out loss falls behind that of a model trained on fresh data for the same number of tokens.</p>
+    <p>Held-out loss is the error on data that were kept out of training: the lower, the better.</p></div>
+  </div>
+  <figure class="land">
+    <div id="land" role="group" aria-label="Layers of ground. The height is the number of passes over the same data: one pass at the bottom, the free-repetition band above it, diminishing returns above the band.">
+      <div class="tag" id="tag" aria-live="polite"><strong></strong><span></span></div>
+    </div>
+    <noscript><p class="nojs">The drawing is made by a script. In words: at the bottom lies one pass, above it the band of free passes, and above the band every further pass brings diminishing returns.</p></noscript>
+    <figcaption>Drag the ring up and down, or use the arrow keys. This is a drawing of the definition, not data. The scales carry no numbers: where the band begins and ends is what the study measures.</figcaption>
+  </figure>
+</section>
+
+<section class="tokens" id="tokens" aria-labelledby="h-tokens">
+  <div class="text">
+    <h2 id="h-tokens">The same budget, spent twice</h2>
+    <p>Both models train on the same number of tokens. One reads fresh data all the way. The other owns less data and reads it again and again until its budget is used up. Held-out loss is then measured on data that neither model has seen.</p>
+    <div class="set"><label for="n">Passes over the same data</label><output id="nOut" for="n">4</output><input id="n" type="range" min="0" max="6" step="1" value="3"></div>
+  </div>
+  <figure>
+    <div id="rows" role="img" aria-label="Two rows of 48 blocks."></div>
+    <figcaption id="rowsCap">Each block stands for an equal share of the training tokens; the same colour is the same data. A counting example, not a setting of the study.</figcaption>
+  </figure>
+</section>
+
+<section class="study" id="study" aria-labelledby="h-study">
+  <div class="text wide">
+    <h2 id="h-study">Five experiments measure the band</h2>
+    <p>Each is one figure with four panels, and each panel answers one question.</p>
+  </div>
+  <div class="log">
+    <section id="by-size" class="p1">
+      <svg class="core" role="img" aria-label="Networks of four sizes"><rect class="fill" width="100%" height="100%"/><rect class="tex" width="100%" height="100%" fill="url(#t-p1)"/><svg x="50%" y="50%" overflow="visible" aria-hidden="true"><g class="glyph"><g class="f"><circle cx="-82.5" cy="-4.5" r="3.1"/><circle cx="-82.5" cy="4.5" r="3.1"/><circle cx="-73.5" cy="-4.5" r="3.1"/><circle cx="-73.5" cy="4.5" r="3.1"/><circle cx="-51" cy="-9" r="3.1"/><circle cx="-51" cy="0" r="3.1"/><circle cx="-51" cy="9" r="3.1"/><circle cx="-42" cy="-9" r="3.1"/><circle cx="-42" cy="0" r="3.1"/><circle cx="-42" cy="9" r="3.1"/><circle cx="-33" cy="-9" r="3.1"/><circle cx="-33" cy="0" r="3.1"/><circle cx="-33" cy="9" r="3.1"/><circle cx="-7.5" cy="-13.5" r="3.1"/><circle cx="-7.5" cy="-4.5" r="3.1"/><circle cx="-7.5" cy="4.5" r="3.1"/><circle cx="-7.5" cy="13.5" r="3.1"/><circle cx="1.5" cy="-13.5" r="3.1"/><circle cx="1.5" cy="-4.5" r="3.1"/><circle cx="1.5" cy="4.5" r="3.1"/><circle cx="1.5" cy="13.5" r="3.1"/><circle cx="10.5" cy="-13.5" r="3.1"/><circle cx="10.5" cy="-4.5" r="3.1"/><circle cx="10.5" cy="4.5" r="3.1"/><circle cx="10.5" cy="13.5" r="3.1"/><circle cx="19.5" cy="-13.5" r="3.1"/><circle cx="19.5" cy="-4.5" r="3.1"/><circle cx="19.5" cy="4.5" r="3.1"/><circle cx="19.5" cy="13.5" r="3.1"/><circle cx="48" cy="-18" r="3.1"/><circle cx="48" cy="-9" r="3.1"/><circle cx="48" cy="0" r="3.1"/><circle cx="48" cy="9" r="3.1"/><circle cx="48" cy="18" r="3.1"/><circle cx="57" cy="-18" r="3.1"/><circle cx="57" cy="-9" r="3.1"/><circle cx="57" cy="0" r="3.1"/><circle cx="57" cy="9" r="3.1"/><circle cx="57" cy="18" r="3.1"/><circle cx="66" cy="-18" r="3.1"/><circle cx="66" cy="-9" r="3.1"/><circle cx="66" cy="0" r="3.1"/><circle cx="66" cy="9" r="3.1"/><circle cx="66" cy="18" r="3.1"/><circle cx="75" cy="-18" r="3.1"/><circle cx="75" cy="-9" r="3.1"/><circle cx="75" cy="0" r="3.1"/><circle cx="75" cy="9" r="3.1"/><circle cx="75" cy="18" r="3.1"/><circle cx="84" cy="-18" r="3.1"/><circle cx="84" cy="-9" r="3.1"/><circle cx="84" cy="0" r="3.1"/><circle cx="84" cy="9" r="3.1"/><circle cx="84" cy="18" r="3.1"/></g></g></svg></svg>
+      <div class="words"><h3><span>Band</span> Free passes by model size</h3><p>How many passes are free, by model size, with real text and code for comparison.</p><p class="more">Entropy says how hard a source is to predict. A PCFG corpus is written by a random grammar. FineWeb is a public collection of web text.</p></div>
+      <dl><div><dt>Capacity band</dt><dd>How does the free band vary with capacity?</dd></div><div><dt>Entropy stratification</dt><dd>How does entropy stratify the band?</dd></div><div><dt>Real-data overlays</dt><dd>Where do FineWeb and code observations fall?</dd></div><div><dt>PCFG comparison</dt><dd>Does the PCFG family lie outside the band?</dd></div></dl>
+    </section>
+    <section id="onset" class="p2">
+      <svg class="core" role="img" aria-label="A line that runs flat and then rises; a flag marks the bend"><rect class="fill" width="100%" height="100%"/><rect class="tex" width="100%" height="100%" fill="url(#t-p2)"/><svg x="50%" y="50%" overflow="visible" aria-hidden="true"><g class="glyph"><path d="M-84 34H-6C24 34 42 10 72-34"/><path d="M-6 34V-26"/><path class="f" d="M-6-26 22-16-6-6z"/></g></svg></svg>
+      <div class="words"><h3><span>Onset</span> Where repetition starts to cost</h3><p>Onset is the pass at which repetition starts to cost held-out loss. This part follows the value of each extra pass for small and medium networks on sources of different entropy, and locates the edges of the band and their spread across seeds.</p></div>
+      <dl><div><dt>Value decay</dt><dd>How does repeated-data value decay?</dd></div><div><dt>Cell response</dt><dd>How does the response vary across cells?</dd></div><div><dt>Seed variation</dt><dd>How variable is the effect across seeds?</dd></div><div><dt>Band edges</dt><dd>Where are the free-band edges?</dd></div></dl>
+    </section>
+    <section id="capacity" class="p3">
+      <svg class="core" role="img" aria-label="Two large networks, xl and xxl"><rect class="fill" width="100%" height="100%"/><rect class="tex" width="100%" height="100%" fill="url(#t-p3)"/><svg x="50%" y="50%" overflow="visible" aria-hidden="true"><g class="glyph"><g class="f"><circle cx="-64" cy="-26" r="3.1"/><circle cx="-64" cy="-17" r="3.1"/><circle cx="-64" cy="-8" r="3.1"/><circle cx="-64" cy="1" r="3.1"/><circle cx="-64" cy="10" r="3.1"/><circle cx="-55" cy="-26" r="3.1"/><circle cx="-55" cy="-17" r="3.1"/><circle cx="-55" cy="-8" r="3.1"/><circle cx="-55" cy="1" r="3.1"/><circle cx="-55" cy="10" r="3.1"/><circle cx="-46" cy="-26" r="3.1"/><circle cx="-46" cy="-17" r="3.1"/><circle cx="-46" cy="-8" r="3.1"/><circle cx="-46" cy="1" r="3.1"/><circle cx="-46" cy="10" r="3.1"/><circle cx="-37" cy="-26" r="3.1"/><circle cx="-37" cy="-17" r="3.1"/><circle cx="-37" cy="-8" r="3.1"/><circle cx="-37" cy="1" r="3.1"/><circle cx="-37" cy="10" r="3.1"/><circle cx="-28" cy="-26" r="3.1"/><circle cx="-28" cy="-17" r="3.1"/><circle cx="-28" cy="-8" r="3.1"/><circle cx="-28" cy="1" r="3.1"/><circle cx="-28" cy="10" r="3.1"/><circle cx="11" cy="-35" r="3.1"/><circle cx="11" cy="-26" r="3.1"/><circle cx="11" cy="-17" r="3.1"/><circle cx="11" cy="-8" r="3.1"/><circle cx="11" cy="1" r="3.1"/><circle cx="11" cy="10" r="3.1"/><circle cx="11" cy="19" r="3.1"/><circle cx="20" cy="-35" r="3.1"/><circle cx="20" cy="-26" r="3.1"/><circle cx="20" cy="-17" r="3.1"/><circle cx="20" cy="-8" r="3.1"/><circle cx="20" cy="1" r="3.1"/><circle cx="20" cy="10" r="3.1"/><circle cx="20" cy="19" r="3.1"/><circle cx="29" cy="-35" r="3.1"/><circle cx="29" cy="-26" r="3.1"/><circle cx="29" cy="-17" r="3.1"/><circle cx="29" cy="-8" r="3.1"/><circle cx="29" cy="1" r="3.1"/><circle cx="29" cy="10" r="3.1"/><circle cx="29" cy="19" r="3.1"/><circle cx="38" cy="-35" r="3.1"/><circle cx="38" cy="-26" r="3.1"/><circle cx="38" cy="-17" r="3.1"/><circle cx="38" cy="-8" r="3.1"/><circle cx="38" cy="1" r="3.1"/><circle cx="38" cy="10" r="3.1"/><circle cx="38" cy="19" r="3.1"/><circle cx="47" cy="-35" r="3.1"/><circle cx="47" cy="-26" r="3.1"/><circle cx="47" cy="-17" r="3.1"/><circle cx="47" cy="-8" r="3.1"/><circle cx="47" cy="1" r="3.1"/><circle cx="47" cy="10" r="3.1"/><circle cx="47" cy="19" r="3.1"/><circle cx="56" cy="-35" r="3.1"/><circle cx="56" cy="-26" r="3.1"/><circle cx="56" cy="-17" r="3.1"/><circle cx="56" cy="-8" r="3.1"/><circle cx="56" cy="1" r="3.1"/><circle cx="56" cy="10" r="3.1"/><circle cx="56" cy="19" r="3.1"/><circle cx="65" cy="-35" r="3.1"/><circle cx="65" cy="-26" r="3.1"/><circle cx="65" cy="-17" r="3.1"/><circle cx="65" cy="-8" r="3.1"/><circle cx="65" cy="1" r="3.1"/><circle cx="65" cy="10" r="3.1"/><circle cx="65" cy="19" r="3.1"/></g><text x="-46" y="46">xl</text><text x="38" y="46">xxl</text></g></svg></svg>
+      <div class="words"><h3><span>Capacity</span> Does the band depend on model size?</h3><p>This part extends the measurement to the two largest networks, xl and xxl, and asks whether the number of free passes changes with width or with the entropy of the source.</p><p class="more">A canary is a sequence planted in the training data to see whether the model learns it by heart.</p></div>
+      <dl><div><dt>xl–xxl curves</dt><dd>How do xl and xxl loss curves behave?</dd></div><div><dt>Capacity invariance</dt><dd>Is the free band capacity-invariant?</dd></div><div><dt>Canary lead</dt><dd>Does the xl high-entropy canary lead at n=4?</dd></div><div><dt>Endpoint sensitivity</dt><dd>How sensitive is the endpoint to capacity and entropy?</dd></div></dl>
+    </section>
+    <section id="exposure" class="p4">
+      <svg class="core" role="img" aria-label="Two strips of data; one planted sequence is seen four times, the other once"><rect class="fill" width="100%" height="100%"/><rect class="tex" width="100%" height="100%" fill="url(#t-p4)"/><svg x="50%" y="50%" overflow="visible" aria-hidden="true"><g class="glyph"><path d="M-84-30H84V-6H-84zM-84 12H84V36H-84z"/><rect class="f" x="-72" y="-30" width="13" height="24"/><rect class="f" x="-28" y="-30" width="13" height="24"/><rect class="f" x="14" y="-30" width="13" height="24"/><rect class="f" x="58" y="-30" width="13" height="24"/><rect class="f" x="-28" y="12" width="13" height="24"/></g></svg></svg>
+      <div class="words"><h3><span>Exposure</span> Passes, or times seen?</h3><p>Does the band count passes, or the times each sequence is seen? Sequences planted at two rates, four and one, separate the two counts; this part asks whether the band stays in place on either.</p></div>
+      <dl><div><dt>Plant-rate comparison</dt><dd>How do plant rates four and one compare?</dd></div><div><dt>Nominal ordering</dt><dd>What ordering appears on the nominal epoch axis?</dd></div><div><dt>Exposure ordering</dt><dd>What ordering appears on the gradient-exposure axis?</dd></div><div><dt>Band invariance</dt><dd>Does the free band remain invariant?</dd></div></dl>
+    </section>
+    <section id="scale" class="p5">
+      <svg class="core" role="img" aria-label="The word text and its four bytes"><rect class="fill" width="100%" height="100%"/><rect class="tex" width="100%" height="100%" fill="url(#t-p5)"/><svg x="50%" y="50%" overflow="visible" aria-hidden="true"><g class="glyph"><text class="big" x="-63" y="-2">t</text><text x="-63" y="32">74</text><text class="big" x="-21" y="-2">e</text><text x="-21" y="32">65</text><text class="big" x="21" y="-2">x</text><text x="21" y="32">78</text><text class="big" x="63" y="-2">t</text><text x="63" y="32">74</text></g></svg></svg>
+      <div class="words"><h3><span>Scale</span> From synthetic sources to real text</h3><p>Does the band carry over from synthetic sources to real text? This part repeats the measurement on the bytes of public text and asks where the synthetic result stops transferring.</p></div>
+      <dl><div><dt>Real-byte loss</dt><dd>How does loss behave on real bytes?</dd></div><div><dt>Real-text onset</dt><dd>Where does onset occur on real text?</dd></div><div><dt>Seed spread</dt><dd>How variable is the real-text result across seeds?</dd></div><div><dt>Transfer boundary</dt><dd>Where does synthetic-to-real transfer fail?</dd></div></dl>
+    </section>
+  </div>
+</section>
+
+<section class="again" id="again" aria-labelledby="h-again">
+  <div>
+    <h2 id="h-again">Run it again</h2>
+    <p>Every figure is built from the per-run logs in the repository. To rerun an experiment, clone the repository and start its runner. Runs are seeded, and each log's file name gives its seed.</p>
+    <pre tabindex="0" aria-label="Commands"><code>git clone https://github.com/PeterPonyu/free-repetition-band
+cd free-repetition-band
+python experiments/repeated_data/run_repeat.py</code></pre>
+  </div>
+  <dl class="facts">
+    <div><dt>Code</dt><dd><a href="https://github.com/PeterPonyu/free-repetition-band">github.com/PeterPonyu/free-repetition-band</a></dd></div>
+    <div><dt>Archive</dt><dd><a href="https://doi.org/10.5281/zenodo.21020378">10.5281/zenodo.21020378</a>, all versions</dd></div>
+    <div><dt>Licence</dt><dd>MIT for the code, CC BY 4.0 for data and figures</dd></div>
+  </dl>
+</section>
+</main>
+
+<footer class="foot">
+  <p><a href="https://peterponyu.github.io/">Zeyu Fu</a><a href="https://github.com/PeterPonyu/free-repetition-band">Code on GitHub</a><a href="https://doi.org/10.5281/zenodo.21020378">Archive on Zenodo</a><a href="https://github.com/PeterPonyu/free-repetition-band/tree/site-2026-12">Earlier version of this site</a></p>
+</footer>
+<svg class="defs" width="0" height="0" aria-hidden="true"><defs>
+  <pattern id="t-p1" width="26" height="22" patternUnits="userSpaceOnUse"><path d="M5 20c0-6-1-9-3-12M5 20c0-7 1-10 4-14M18 11c0-5-1-7-2-9M18 11c0-5 1-7 3-10"/></pattern>
+  <pattern id="t-p2" width="24" height="20" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r="1.3"/><circle cx="15" cy="3" r="1"/><circle cx="10" cy="12" r="1.5"/><circle cx="21" cy="15" r="1.1"/><circle cx="3" cy="17" r="1"/></pattern>
+  <pattern id="t-p3" width="44" height="24" patternUnits="userSpaceOnUse"><path d="M2 6h16M26 6h10M12 18h20M38 18h6M0 18h4"/></pattern>
+  <pattern id="t-p4" width="56" height="30" patternUnits="userSpaceOnUse"><path d="M0 .5h56M0 15.5h56M14 0v15M42 15v15"/></pattern>
+  <pattern id="t-p5" width="60" height="26" patternUnits="userSpaceOnUse"><path d="M0 8c10-8 20-8 30 0s20 8 30 0M0 21c10-8 20-8 30 0s20 8 30 0"/></pattern>
+</defs></svg>
+</body>
+</html>

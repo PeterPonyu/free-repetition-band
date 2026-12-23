@@ -34,14 +34,12 @@ example `python experiments/repeated_data/run_repeat.py`. Runs are seeded, and e
 The code needs Python 3.11 or later, PyTorch and NumPy. Public corpora are not included; each runner names its
 inputs.
 
-To preview the project page locally (a static Next.js export served under `/free-repetition-band`):
+To preview the project page (plain HTML, CSS and JavaScript in `portal/site/`, no framework):
 
 ```bash
 bash portal/build.sh
-mkdir -p /tmp/frb-pages/free-repetition-band
-cp -a out/. /tmp/frb-pages/free-repetition-band/
-python3 -m http.server -d /tmp/frb-pages 8000
-# then open http://127.0.0.1:8000/free-repetition-band/
+python3 -m http.server -d out 8000
+# then open http://127.0.0.1:8000/
 ```
 
 ## License
