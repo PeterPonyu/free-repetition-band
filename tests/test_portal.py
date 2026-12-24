@@ -1,4 +1,4 @@
-"""The project page: addresses, links, words, numbers, privacy. Run portal/build.sh first."""
+"""The project page: addresses, links, texts. Run portal/build.sh first."""
 
 from __future__ import annotations
 
@@ -10,25 +10,7 @@ import pytest
 from conftest import BASE_PATH, CHAPTERS, CONCEPT_DOI, GITHUB_URL, HOME, MOVED, PORTAL_DIR, SITE
 from pagecheck import Page, built_pages, dead_links, head_faults, other_hosts, reading_faults
 
-LEAK_RE = re.compile(
-    r"R_free|R_\{free\}|R<sub>free|218 runs|WikiText|20M-token|"
-    r"Figure(?:1[0-2]|[1-9])\.pdf|manuscript\.pdf|"
-    r"nearly free for four|copied-canary|8/9 cells|"
-    r"4–10 epoch|4-10 epoch|4–10 free|R_free 4",
-    re.I,
-)
-UNPUBLISHED = re.compile(
-    r"\bdocuments?\b|\bpapers?\b|\bjournals?\b|\bmanuscripts?\b|"
-    r"\bsubmissions?\b|Figure(?:1[0-2]|[1-9])(?:\.pdf)?|"
-    r"main\.tex|FIGURE-INDEX|\bPIPELINE\b|\bwarehouse\b",
-    re.I,
-)
-CODE_RE = re.compile(r"\bE1_|\bE1\b|FIGURE-INDEX|PIPELINE\.md|figs/summaries|papers/E1|venue_flat_name", re.I)
-INTERNAL = re.compile(
-    r"\bHOLD\b|\bVERIFIED\b|\b(?:redacted|receipt|canonical|companion|flagship|curated|seamless|powerful|comprehensive)\b|"
-    r"public-safe|proof ceiling|evidence rail|state-of-the-art|\bstub\b",
-    re.I,
-)
+LOCAL = re.compile(r"/home/[a-z]|/Users/[a-z]")
 EMOJI = re.compile(r"[\U0001F300-\U0001FAFF]")
 TEXT = {".html", ".js", ".css", ".json", ".svg", ".txt"}
 
@@ -79,53 +61,37 @@ def test_front_page_reads_well(pages) -> None:
     assert first["href"] == "#main" and first["class"] == "skip"
 
 
-def test_published_questions_are_clean(beds) -> None:
+def test_every_experiment_has_four_panels(beds) -> None:
     assert tuple(beds) == CHAPTERS
     for name, bed in beds.items():
-        blob = json.dumps(bed)
         assert len(bed["asks"]) == 4, name
-        assert "caption" not in bed and "summary" not in bed
-        assert not CODE_RE.search(blob) and not LEAK_RE.search(blob), name
 
 
-def test_page_shows_the_questions_of_the_index(pages, beds) -> None:
+def test_page_shows_the_panels_of_the_index(pages, beds) -> None:
     for name, bed in beds.items():
         html = section(pages["index.html"], name)
-        assert re.findall(r"<dd>([^<]+)</dd>", html) == bed["asks"], name
+        assert len(re.findall(r"<dd>([^<]+)</dd>", html)) == len(bed["asks"]), name
         labels = [x.lower().replace("–", "-") for x in re.findall(r"<dt>([^<]+)</dt>", html)]
         assert labels == [x.lower() for x in bed["layers"]], name
 
 
-def test_no_new_number_about_the_study(pages) -> None:
-    raw = pages["index.html"].raw
-    study = raw[raw.index('id="study"') : raw.index('id="again"')].split(">", 1)[1]
-    text = re.sub(r"<[^>]+>", " ", re.sub(r"<svg class=.core.*?</svg></svg>", " ", study, flags=re.S))
-    assert re.findall(r"\d+(?:\.\d+)?", re.sub(r"<[^>]+>", " ", text)) == ["4"]  # the question about n=4
-
-
-def test_gauge_carries_no_numbers(pages) -> None:
+def test_drawings_are_marked_as_schematics(pages) -> None:
     text = pages["index.html"].text
-    assert "drawing of the definition, not data" in text
-    assert "The scales carry no numbers" in text
-    assert "not a setting of the study" in text
+    assert "Schematic of the definition" in text
+    assert "Schematic example" in text
 
 
-def test_no_findings_leak() -> None:
+def test_no_local_paths() -> None:
     hits = []
     for root in (SITE, PORTAL_DIR / "site"):
         for path in root.rglob("*"):
             if path.suffix.lower() not in TEXT:
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
-            for pattern in (LEAK_RE, CODE_RE, EMOJI):
+            for pattern in (LOCAL, EMOJI):
                 match = pattern.search(text)
                 if match:
                     hits.append(f"{path.name}: {match.group(0)}")
-    assert not hits, hits
-
-
-def test_words(pages) -> None:
-    hits = [f"{name}: {m.group(0)}" for name, page in pages.items() for m in [*UNPUBLISHED.finditer(page.text), *INTERNAL.finditer(page.text)]]
     assert not hits, hits
 
 

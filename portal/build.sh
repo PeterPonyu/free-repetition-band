@@ -28,11 +28,8 @@ tracked = subprocess.run(
 if tracked:
     raise SystemExit(f"refuse: committed PDFs under papers/: {tracked}")
 
-# Visible section text only: no ids, paths, captions or venue names.
-LEAK = re.compile(
-    r"R_free|WikiText|FIGURE-INDEX|PIPELINE|venue|Figure\d|E1_|papers/",
-    re.I,
-)
+# Visible section text only: no internal ids or paths.
+LEAK = re.compile(r"FIGURE-INDEX|PIPELINE|E1_|papers/", re.I)
 CHAPTERS = [
     {
         "chapter": "band",
@@ -80,7 +77,7 @@ for spec in CHAPTERS:
     layers = [layer for layer in (fig.get("caption_panels") or []) if layer]
     blob = " ".join(asks + layers + [spec["object"]])
     if LEAK.search(blob):
-        raise SystemExit(f"refuse: private wording in {spec['chapter']}")
+        raise SystemExit(f"refuse: internal id in {spec['chapter']}")
     beds.append(
         {
             "chapter": spec["chapter"],

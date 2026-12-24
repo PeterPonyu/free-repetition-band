@@ -2,7 +2,7 @@
 
 Project page: https://peterponyu.github.io/free-repetition-band/
 
-When the unique data run short, a language model can be trained for several passes over the same data. This
+When unique data are limited, a language model can be trained for several passes over the same data. This
 repository measures how many passes a small transformer can take before its held-out loss becomes worse than that
 of a model trained on fresh data for the same number of tokens. It holds the code and per-run logs of the
 fixed-budget experiments: synthetic Markov sources, a grammar-generated corpus, public text and source code,

@@ -36,7 +36,7 @@ papers/figs/vec/
 _site/
 out/
 
-# --- security-audit-20260820 ---
+# secrets, local state, bulk data
 .cursor/
 .claude/
 .codex/

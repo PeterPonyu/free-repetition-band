@@ -6,10 +6,10 @@
   const S = (tag, at = {}, ...kids) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); e.append(...kids); return e; };
   const LOW = 0.115, TOP = 0.37, LAYERS = [0, LOW, TOP, 0.49, 0.63, 0.79, 0.91], REST = 0.25;
   const TELL = [
-    ['z0', 'One pass', 'Every token is read once. That is training on fresh data, so the two losses are the same.'],
-    ['z1', 'In the band', 'The same data come round again, and the held-out loss stays close to that of fresh data. These passes are almost free.'],
-    ['edge', 'Onset', 'The upper edge of the band: from this pass on, repetition starts to cost held-out loss.'],
-    ['z2', 'Above the band', 'Further passes bring diminishing returns. The model falls behind the one that reads fresh data for the same number of tokens.']];
+    ['z0', 'One pass', 'Every token is read once, as in training on fresh data. The two losses are equal.'],
+    ['z1', 'In the band', 'The same data are read again, and the held-out loss stays close to that of fresh data.'],
+    ['edge', 'Onset', 'Upper edge of the band: from this pass on, repetition increases the held-out loss.'],
+    ['z2', 'Above the band', 'Diminishing returns: the held-out loss exceeds that of a model trained on fresh data for the same number of tokens.']];
   const land = $('#land'), tag = $('#tag'), svg = S('svg', { 'aria-hidden': 'false' }), ground = S('g', { 'aria-hidden': 'true' }), live = S('g', { 'aria-hidden': 'true' });
   const knob = S('g', { class: 'knob', role: 'slider', tabindex: 0, 'aria-label': 'Passes over the same data', 'aria-orientation': 'vertical', 'aria-valuemin': 0, 'aria-valuemax': 100 }, S('circle', { class: 'foc', r: 25 }), S('circle', { class: 'r', r: 17 }), S('path', { class: 'v', d: 'M-5-4 0-9 5-4M-5 4 0 9 5 4' }), S('circle', { class: 'hit', r: 28 }));
   svg.append(ground, live, knob); land.prepend(svg);
@@ -36,7 +36,7 @@
     ground.append(S('path', { class: 'halo', d: fresh }), S('path', { class: 'halo', d: r }), S('path', { class: 'fresh', d: fresh, style: 'stroke-width:10' }), S('path', { class: 'rep', d: r, style: 'stroke-width:4.5' }));
     ground.append(S('path', { class: 'axis', d: `M${m + 7} ${G.t - 6}V8m-6 6 6-6 6 6` }), T(m + 22, 21, 'more passes over the same data', 'b'));
     const xl = G.x + (small ? 0 : 0); ground.append(S('path', { class: 'axis', d: `M${m + c - 74} ${G.b + 21}h70m-7-6 7 6-7 6` }), T(m + c - 84, G.b + 27, 'higher held-out loss', 'b', 'end'));
-    if (small) ground.append(T(G.x - 10, top + 24, 'fresh', 'b lf onhalo', 'end'), T(at(0.9) - 14, Y(0.9) - 2, 'read again', 'b onhalo', 'end')); else ground.append(T(G.x + 16, top + 30, 'fresh data', 'b lf onhalo'), T(at(0.86) - 20, Y(0.86) - 2, 'the same data, read again', 'b onhalo', 'end'));
+    if (small) ground.append(T(G.x - 10, top + 24, 'fresh', 'b lf onhalo', 'end'), T(at(0.9) - 14, Y(0.9) - 2, 'repeated', 'b onhalo', 'end')); else ground.append(T(G.x + 16, top + 30, 'fresh data', 'b lf onhalo'), T(at(0.86) - 20, Y(0.86) - 2, 'repeated data', 'b onhalo', 'end'));
     for (const [b, v] of zones) b.style.top = `${Y(v) * land.clientWidth / W}px`; draw();
   }
   function draw() {
@@ -59,7 +59,7 @@
   function rows() {
     const el = $('#rows'), W = Math.max(280, el.clientWidth), small = W < 620, n = PASSES[+input.value], u = N / n, h = small ? 54 : 78, gapP = n > 1 ? Math.min(small ? 5 : 10, 60 / n) : 0, H = 2 * h + (small ? 118 : 128), s = S('svg', { viewBox: `0 0 ${W} ${H}` });
     const row = (y, title, per, g, count) => { const w = (W - g * (count - 1)) / N; s.append(S('text', { x: 0, y, class: 'b', style: 'font-size:19px' }, title)); for (let i = 0; i < N; i++) s.append(S('rect', { x: (i * w + Math.floor(i / per) * g).toFixed(2), y: y + 12, width: Math.max(1, w - (small ? 0.8 : 1.6)).toFixed(2), height: h, fill: hue(i % per) })); return w; };
-    row(18, `Fresh data: ${N} different blocks`, N, 0, 1); const y = h + 66, w = row(y, n === 1 ? `One pass: the same ${N} blocks` : `Read again: ${u} ${small ? '' : 'different '}blocks, ${n} times each`, u, gapP, n), pw = u * w;
+    row(18, `Fresh data: ${N} different blocks`, N, 0, 1); const y = h + 66, w = row(y, n === 1 ? `One pass: the same ${N} blocks` : `Repeated data: ${u} ${small ? '' : 'different '}blocks, ${n} times each`, u, gapP, n), pw = u * w;
     if (n > 1) for (let i = 0; i < n; i++) { const x = i * (pw + gapP); s.append(S('path', { class: 'brace', d: `M${x + 1} ${y + h + 18}v6H${x + pw - 2}v-6` })); if (pw > 52 || i === 0 || (pw > 22 && !small)) s.append(S('text', { x: x + pw / 2, y: y + h + 43, 'text-anchor': pw < 52 && i === 0 ? 'start' : 'middle', ...(pw < 52 && i === 0 ? { x: 0 } : {}) }, pw > 52 || i === 0 ? `pass ${i + 1}` : '')); }
     el.replaceChildren(s); $('#nOut').textContent = n; input.setAttribute('aria-valuetext', `${n} ${n === 1 ? 'pass' : 'passes'}`); el.setAttribute('aria-label', `Two rows of ${N} blocks. The first shows ${N} different blocks, the second ${u} different blocks repeated ${n} times.`);
   }
