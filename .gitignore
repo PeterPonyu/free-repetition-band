@@ -20,7 +20,7 @@ __pycache__/
 .ruff_cache/
 .DS_Store
 
-# confidential / local artifacts
+# local artifacts
 *.tar.gz
 free-repetition-band-v*.tar.gz
 .env

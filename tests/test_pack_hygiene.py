@@ -64,7 +64,7 @@ def test_build_resolves_site_data_paths() -> None:
     html = (site / "index.html").read_text(encoding="utf-8")
     assert "manuscript.pdf" not in html
     assert "/free-repetition-band/" in html
-    assert "How does the free band vary with capacity?" in html
+    assert "Free passes by model size" in html
     assert "E1_scale_band" not in html
 
 
